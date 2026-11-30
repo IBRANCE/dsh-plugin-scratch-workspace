@@ -8,6 +8,36 @@ is no dedicated button; the shipped New Session entry points simply stop asking.
 A scratch Workspace that goes idle for an hour has its registration swept, so its
 Sessions return to Ungrouped.
 
+## Install
+
+The plugin ships as a DSH bundle from GitHub; it is not on npm. It needs DSH
+`0.2.3-alpha.2` or a later `0.2.x` (see `engines.dsh`), `pnpm` on `PATH`, and —
+for the Git routes — access to github.com.
+
+**From the Web GUI (recommended).** Select **Plugins → Add plugin**, paste the
+repository address, and choose **Install**:
+
+```text
+https://github.com/IBRANCE/dsh-plugin-scratch-workspace
+```
+
+The bundle is enabled automatically, and the shipped Web profile applies it
+without a restart.
+
+**From a checkout.** `git clone` the repository, then add the absolute path of
+the checkout through **Add plugin**, or run
+`dsh plugin --profile web add <path>` and restart `dsh web`. The profile links
+the checkout, so a later `git pull` is picked up at the next composition.
+
+The full walkthrough — requirements, verification, configuration, update,
+uninstall, and troubleshooting — is in [docs/INSTALL.md](docs/INSTALL.md)
+(English) and [docs/INSTALL.zh.md](docs/INSTALL.zh.md) (中文).
+
+`plugin_manager` installs the same bundle with
+`{ action: "install_bundle", target: "<absolute path>" }`. The bundle patch
+inserts the `no-workspace-session` row; do not add that row manually as well,
+or the profile ends up with two.
+
 ## Why the plugin exists
 
 The browser cannot discover this machine's home directory, and this deployment's
@@ -111,43 +141,14 @@ by default — which is the only cleanup DSH supports without destroying history
   it never blocks New Session, and a `workspace/not-found` from another tab is
   treated as already done.
 
-## Install
+## Package layout
 
-This repository is a DSH bundle: `package.json` declares `dsh.bundle.patch`, and
-`cordis.patch.yml` inserts the `no-workspace-session` row named after this
-package. Install the directory either way:
-
-- **Plugins → Add plugin** in the Web GUI, pointing at this directory, or
-- `plugin_manager` with `{ action: "install_bundle", target: "<this directory>" }`.
-
-The profile links the checkout, so later edits reload with the next composition
-and no `dsh` restart; running sessions survive it.
-
-A plain profile patch still works, but keep it out of a profile that also
-installed the bundle, because the row would then be inserted twice:
-
-```yaml
-# ~/.dsh/profiles/web/cordis.patch.yml
-- insert:
-    - id: no-workspace-session
-      name: dsh-plugin-no-workspace
-```
-
-Display metadata comes from `locale/en.json` and `locale/zh.json`, the icon from
-`./icon`, and the detail page from `docs/DETAIL.md` / `docs/DETAIL.zh.md`. The
-Client half is declared by `dsh.client.platform: "web"` and served from
-`./client`; the supported DSH versions are in `engines.dsh`.
-
-## Getting it from GitHub
-
-```sh
-git clone https://github.com/IBRANCE/dsh-plugin-scratch-workspace.git
-```
-
-Then add the cloned directory through **Plugins → Add plugin**. The repository is
-named `dsh-plugin-scratch-workspace`; the package it ships is
-`dsh-plugin-no-workspace`, and the bundle row resolves the package by that
-`name`.
+`package.json` declares `dsh.bundle.patch`, and `cordis.patch.yml` inserts the
+`no-workspace-session` row named after this package. Display metadata comes from
+`locale/en.json` and `locale/zh.json`, the icon from `./icon`, and the detail
+page from `docs/DETAIL.md` / `docs/DETAIL.zh.md`. The Client half is declared by
+`dsh.client.platform: "web"` and served from `./client`; the supported DSH
+versions are in `engines.dsh`.
 
 ## Tests
 
