@@ -33,11 +33,18 @@ with sync_playwright() as p:
     page.goto(base, wait_until="domcontentloaded")
     page.wait_for_timeout(6000)
 
-    # A fresh profile may raise the first-run "Get started" notice over the shell.
-    close = page.get_by_role("button", name=re.compile("Close|关闭|閉じる|Cerrar|Fermer|Schließen|Закрыть|Fechar"))
-    if close.count() > 0:
-        close.first.click()
-        page.wait_for_timeout(500)
+    # A fresh profile raises first-run overlays over the shell in sequence: the
+    # "Preview Notice", then "Get started". Dismiss every layer before clicking.
+    for _ in range(4):
+        dismiss = page.get_by_role(
+            "button",
+            name=re.compile("^(Continue|Got it|Close|关闭|繼續|继续|閉じる|Cerrar|Fermer|Schließen|Закрыть|Fechar)$"),
+        )
+        if dismiss.count() == 0:
+            break
+        dismiss.first.click()
+        page.wait_for_timeout(800)
+    print("overlay masks left:", page.locator("[class*='_mask']").count())
 
     root = page.evaluate("() => window.__DSH_NO_WORKSPACE_ROOT__")
     print("published root:", root)
