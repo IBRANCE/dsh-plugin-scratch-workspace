@@ -1,0 +1,22 @@
+{
+  "name": "dsh-plugin-no-workspace",
+  "version": "0.2.0",
+  "private": true,
+  "description": "New Sessions in the DSH Web GUI default to no workspace: one click starts a session in a freshly created scratch directory, with no Workspace choice and no dedicated button.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    }
+  },
+  "dsh": {
+    "client": {
+      "platform": "web"
+    }
+  },
+  "license": "MIT"
+}
