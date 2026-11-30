@@ -126,6 +126,17 @@ The package is resolved through the profile's `node_modules`, so it must be
 reachable from there (a symlink to this repository is enough). A `dsh` restart
 loads the row; running sessions survive the restart.
 
+## Getting it from GitHub
+
+```sh
+git clone https://github.com/IBRANCE/dsh-plugin-scratch-workspace.git
+ln -s "$PWD/dsh-plugin-scratch-workspace" ~/.dsh/profiles/web/node_modules/dsh-plugin-no-workspace
+```
+
+The repository is named `dsh-plugin-scratch-workspace`; the package it ships is
+`dsh-plugin-no-workspace`. A profile resolves the patch row by the package
+`name`, so the symlink must carry that name rather than the repository's.
+
 ## Tests
 
 See `test/README.md`.

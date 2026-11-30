@@ -18,5 +18,13 @@
       "platform": "web"
     }
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IBRANCE/dsh-plugin-scratch-workspace.git"
+  },
+  "homepage": "https://github.com/IBRANCE/dsh-plugin-scratch-workspace#readme",
+  "bugs": {
+    "url": "https://github.com/IBRANCE/dsh-plugin-scratch-workspace/issues"
+  }
 }
