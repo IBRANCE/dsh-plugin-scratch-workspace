@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "临时工作区新会话",
+    "description": "新建会话（侧边栏按钮、品牌行、标题栏按钮、Cmd/Ctrl+N）不再询问工作区，而是直接在 ~/.dsh/scratch 下创建全新的临时目录，并作为独立的工作区分组出现在侧边栏，因此输入框可用。临时工作区空闲一小时后会解除注册，其会话移入“未分组”，目录与会话记录保留。用 DSH_SCRATCH_ROOT 调整根目录，用 DSH_SCRATCH_TTL_MS 调整空闲时限。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

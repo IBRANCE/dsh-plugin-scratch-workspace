@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Scratch new session",
+    "description": "New Session — the sidebar button, the brand row, the title-bar control, and Cmd/Ctrl+N — starts in a freshly created scratch directory under ~/.dsh/scratch instead of asking for a Workspace, and the directory appears as its own Workspace row so the composer is available. A scratch Workspace that stays idle for an hour has its registration removed, so its Sessions move to Ungrouped while the directory and session logs are kept. Set DSH_SCRATCH_ROOT to move the root and DSH_SCRATCH_TTL_MS to change the idle age.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,5 @@
+# Bundle patch: insert this package's row into the Web profile.
+# The row id is stable so a profile layer can override or disable it by id.
+- insert:
+    - id: no-workspace-session
+      name: dsh-plugin-no-workspace

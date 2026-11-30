@@ -113,7 +113,18 @@ by default — which is the only cleanup DSH supports without destroying history
 
 ## Install
 
-The row lives in the Web profile's patch, not in any shipped preset:
+This repository is a DSH bundle: `package.json` declares `dsh.bundle.patch`, and
+`cordis.patch.yml` inserts the `no-workspace-session` row named after this
+package. Install the directory either way:
+
+- **Plugins → Add plugin** in the Web GUI, pointing at this directory, or
+- `plugin_manager` with `{ action: "install_bundle", target: "<this directory>" }`.
+
+The profile links the checkout, so later edits reload with the next composition
+and no `dsh` restart; running sessions survive it.
+
+A plain profile patch still works, but keep it out of a profile that also
+installed the bundle, because the row would then be inserted twice:
 
 ```yaml
 # ~/.dsh/profiles/web/cordis.patch.yml
@@ -122,20 +133,21 @@ The row lives in the Web profile's patch, not in any shipped preset:
       name: dsh-plugin-no-workspace
 ```
 
-The package is resolved through the profile's `node_modules`, so it must be
-reachable from there (a symlink to this repository is enough). A `dsh` restart
-loads the row; running sessions survive the restart.
+Display metadata comes from `locale/en.json` and `locale/zh.json`, the icon from
+`./icon`, and the detail page from `docs/DETAIL.md` / `docs/DETAIL.zh.md`. The
+Client half is declared by `dsh.client.platform: "web"` and served from
+`./client`; the supported DSH versions are in `engines.dsh`.
 
 ## Getting it from GitHub
 
 ```sh
 git clone https://github.com/IBRANCE/dsh-plugin-scratch-workspace.git
-ln -s "$PWD/dsh-plugin-scratch-workspace" ~/.dsh/profiles/web/node_modules/dsh-plugin-no-workspace
 ```
 
-The repository is named `dsh-plugin-scratch-workspace`; the package it ships is
-`dsh-plugin-no-workspace`. A profile resolves the patch row by the package
-`name`, so the symlink must carry that name rather than the repository's.
+Then add the cloned directory through **Plugins → Add plugin**. The repository is
+named `dsh-plugin-scratch-workspace`; the package it ships is
+`dsh-plugin-no-workspace`, and the bundle row resolves the package by that
+`name`.
 
 ## Tests
 
