@@ -123,10 +123,14 @@ by default — which is the only cleanup DSH supports without destroying history
 - The action is `workspaces.delete(workspaceId)`, exactly what the sidebar's own
   Delete does. The **directory and the Session log stay**; the Session simply
   moves to **Ungrouped**.
-- A Workspace is only a candidate when its path sits **directly under the scratch
-  root** and its name matches the `s-<time36>-<rand36>` shape this plugin
-  generates, so a real project that merely lives under a shared scratch root is
-  never touched.
+- A Workspace is only a candidate when its path sits **directly under a known
+  scratch root** and its name matches the `s-<time36>-<rand36>` shape this
+  plugin generates, so a real project that merely lives under a shared scratch
+  root is never touched. The known roots are the Host's published root, the
+  folder an operator hand-picked, and every root this browser has created a
+  directory under (recorded when the directory is created), so a Workspace
+  minted while the Host global was missing — or before `$DSH_SCRATCH_ROOT`
+  changed — still expires instead of lingering forever.
 - Activity is the newest `updatedAt` among the Workspace's Sessions, which the
   Host defines as `max(createdAt, lastPromptAt)`. A Workspace with no datable
   Session is left alone rather than guessed to be old.

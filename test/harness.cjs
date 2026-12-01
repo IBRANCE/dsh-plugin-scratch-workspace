@@ -266,6 +266,11 @@ async function runDefaultChecks() {
   )
   check('the second click registers a second workspace', first.workspaces.created.length === 2, `${first.workspaces.created.length}`)
   check('the second click opens its own workspace', JSON.stringify(first.ui.opened) === JSON.stringify(['ws-1', 'ws-2']), JSON.stringify(first.ui.opened))
+  check(
+    'records the root each scratch directory is created under',
+    JSON.parse(storage.get('dsh-no-workspace:roots') ?? '[]').includes('/Users/example/scratch'),
+    storage.get('dsh-no-workspace:roots'),
+  )
 
   // Two clicks in a row while the first is still materializing create one Session.
   dispose(first.plugin)
@@ -333,6 +338,11 @@ async function runDefaultChecks() {
   await tick()
   check('a remembered root is not asked for again', fallback.ui.picked.length === 1, JSON.stringify(fallback.ui.picked))
   check('the remembered root serves the second workspace', fallback.workspaces.created.length === 2, `${fallback.workspaces.created.length}`)
+  check(
+    'records the hand-picked root as well',
+    JSON.parse(storage.get('dsh-no-workspace:roots') ?? '[]').includes('/Users/example/picked'),
+    storage.get('dsh-no-workspace:roots'),
+  )
 
   // ---- Cancelling the chooser creates nothing ------------------------------
   storage.clear()
@@ -428,6 +438,36 @@ async function runSweepChecks() {
   check('keeps a Workspace with a running Session', !stale.deleted.includes('ws-running'), JSON.stringify(stale.deleted))
   check('keeps the Workspace the operator is viewing', !stale.deleted.includes('ws-current'), JSON.stringify(stale.deleted))
   check('keeps a Workspace nothing can date', !stale.deleted.includes('ws-undateable'), JSON.stringify(stale.deleted))
+
+  // ---- A root the Host stopped publishing must not shield old Workspaces ------
+  // The page that minted the directory was served without the Host global, so the
+  // operator hand-picked the folder; every later page load publishes a different
+  // root and would otherwise ignore that directory forever.
+  storage.clear()
+  storage.set('dsh-no-workspace:root', '/Users/example/picked')
+  const drift = makeSweepAttempt({
+    workspaces: [
+      sweepWorkspace('ws-remembered-root', '/Users/example/picked/s-mu2fffff-ffffff', ['session-expired']),
+      sweepWorkspace('ws-unknown-root', '/Users/example/elsewhere/s-mu2ggggg-gggggg', ['session-expired']),
+    ],
+    sessions: sweepSummaries(),
+  })
+  moduleExports.apply(drift.plugin.ctx)
+  await tick()
+  check('expires a Workspace under the remembered root', drift.deleted.includes('ws-remembered-root'), JSON.stringify(drift.deleted))
+  check('keeps a Workspace under no known root', !drift.deleted.includes('ws-unknown-root'), JSON.stringify(drift.deleted))
+
+  // A root recorded when its directory was created outlives the page that used it.
+  storage.clear()
+  storage.set('dsh-no-workspace:roots', JSON.stringify(['/Users/example/old-root']))
+  const recorded = makeSweepAttempt({
+    workspaces: [sweepWorkspace('ws-recorded-root', '/Users/example/old-root/s-mu2hhhhh-hhhhhh', ['session-expired'])],
+    sessions: sweepSummaries(),
+  })
+  moduleExports.apply(recorded.plugin.ctx)
+  await tick()
+  check('expires a Workspace under a recorded root', recorded.deleted.includes('ws-recorded-root'), JSON.stringify(recorded.deleted))
+  storage.clear()
 
   // The Host publishes an override only when the deployment sets one.
   globalThis.window.__DSH_NO_WORKSPACE_TTL_OVERRIDE_MS__ = 0
